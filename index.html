@@ -101,7 +101,7 @@ body.deck #up{display:none}
 <div id="gd" aria-label="Обращение"><span style="color:#fff;font-weight:700;align-self:center">Обращаться:</span><button data-g="m">Он</button><button data-g="f">Она</button></div>
 <label class="fp">Загрузить ростеры<input type="file" id="fi" accept="application/pdf,.pdf" multiple></label>
 <p id="us"></p>
-<p class="pv">Файлы читаются прямо в твоём браузере и никуда не отправляются. Табельный номер и список экипажа не используются.</p>
+<p class="pv">Файлы читаются прямо в твоём браузере и никуда не отправляются. Табельный номер и список экипажа не используются. Считается только анонимное число посещений.</p>
 <p class="au">Создатель — <b>Абдуллаев Оразмухамед</b></p>
 </section>
 
@@ -375,6 +375,8 @@ const teaser=(cls,title,o,a,b)=>`<section class="s ${cls} up" data-t="3"><h2 cla
 
 /* ---------- deck ---------- */
 let S,CH=0;
+function gc(p,t){try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:p,title:t||p,event:true})}catch(e){}}
+let _gcFin=0;
 function build(){
   const base=S.home,bn=nm(base),top=S.arr[0]||[base,0],tn=nm(top[0]),hrs=Math.round(S.block/60),mins=S.block;
   const first=S.name.split(' ').slice(1).join(' ')||S.name;const fname=first.charAt(0)+first.slice(1).toLowerCase();
@@ -504,7 +506,7 @@ function wire(){
     window.race=()=>{clearInterval(rT);let k=0;at(0);rT=setInterval(()=>{k++;if(k>=RD.length)return clearInterval(rT);at(k)},620)};$('#rp').onclick=race;at(0)}
   /* map */
   drawMapInit();
-  $('#shot').onclick=()=>{st.classList.add('clean');const h=$('#hint');h.style.display='block';setTimeout(()=>h.style.display='none',2500)};
+  $('#shot').onclick=()=>{gc('screenshot','Нажали «Сделать скрин»');st.classList.add('clean');const h=$('#hint');h.style.display='block';setTimeout(()=>h.style.display='none',2500)};
   $('#again').onclick=()=>show(0);
   document.body.classList.add('deck');show(0);
 }
@@ -530,7 +532,7 @@ function drawMapInit(){
   draw()}
 
 const GL={blue:'#3a55ff',green:'#2f9a4c',orange:'#e8783a',purple:'#7b4ee6',red:'#e23a2e',night:'#3b3a8e',sun:'#e8a52a',teal:'#0f7c78'};
-function show(i){cur=Math.max(0,Math.min(SL.length-1,i));el=0;SL.forEach((s,j)=>s.classList.toggle('on',j===cur));F.forEach((f,j)=>f.style.width=j<cur?'100%':'0');
+function show(i){cur=Math.max(0,Math.min(SL.length-1,i));if(cur===SL.length-1&&!_gcFin){_gcFin=1;gc('finale','Дошли до финала')}el=0;SL.forEach((s,j)=>s.classList.toggle('on',j===cur));F.forEach((f,j)=>f.style.width=j<cur?'100%':'0');
   const s=SL[cur],c=Object.keys(GL).find(k=>s.classList.contains(k));document.body.style.setProperty('--gl',GL[c]||'#2b2a6e');
   if(s.querySelector('svg.bg'))snd('chime');
   if(!s.querySelector('#gchk')&&!s.querySelector('.qz'))count(s);
@@ -558,9 +560,10 @@ $('#fi').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;co
   for(let i=0;i<fs.length;i++){us.textContent=`Читаю файл ${i+1} из ${fs.length}…`;try{const r=await readPdf(fs[i]);if(r.ym&&Object.keys(r.days).length)rs.push(r);else bad++}catch(err){bad++}}
   if(!rs.length){us.textContent='Не получилось прочитать. Нужны PDF-отчёты My Schedule из eCrew.';return}
   S=stats(rs);if(!S.legs.length){us.textContent='В файлах нет рейсов. Проверь, что это отчёты с полётами.';return}
-  const nm_=S.mlist.length;us.textContent=`Готово: ${nm_} ${plural(nm_,'месяц','месяца','месяцев')}${bad?`, не прочитано: ${bad}`:''}`;build()};
+  const nm_=S.mlist.length;us.textContent=`Готово: ${nm_} ${plural(nm_,'месяц','месяца','месяцев')}${bad?`, не прочитано: ${bad}`:''}`;gc('roster-ok','Получили итоги');gc('months-'+nm_,'Загружено месяцев: '+nm_);build()};
 requestAnimationFrame(tick);
 }
 </script>
+<script data-goatcounter="https://nalet2026.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
